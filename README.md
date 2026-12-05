@@ -11,7 +11,7 @@ FF2ppress is highly customizable, allowing you to change advanced FFmpeg setting
 
 This customizability tries not to sacrifice usability, and the script can be as simple or as complicated as you want it to be. It's easy to start using it, as all you need is [input video parameter](/docs/Parameters.md#-inputvideo-alias--i), and the default encoders targeting 20 MiB file sizes should be satisfactory for most users out of the box. See [examples](#examples-of-usage) below!
 
-<https://github.com/Mot0193/ff2p-press/raw/refs/heads/main/showcasedemo.mp4>
+https://github.com/user-attachments/assets/c2527523-54f3-4a6e-8f86-f4c81540a064
 
 # Installation & Dependencies
 
