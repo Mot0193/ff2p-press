@@ -589,5 +589,6 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $PassLogDir
 if ($EncodingAttempts -gt 1) { Write-Host ("Attempt $EncodingAttempts took $($EncodeAttempt_Stopwatch.Elapsed.ToString('hh\:mm\:ss')) (hh:mm:ss)") }
 
 Write-Host ("Encoding took $($EncodeTotal_Stopwatch.Elapsed.ToString('hh\:mm\:ss')) (hh:mm:ss) in total")
+Write-Host ("Output file size is {0:F2} MiB" -f $ResultingVideoSize_MiB)
 
 Write-Host "=== === === Video Done! === === ==="

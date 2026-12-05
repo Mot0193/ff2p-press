@@ -42,7 +42,7 @@ The file extension of the output video file.
 **Example:**\
 If you hate `mp4`, you can change the output file extension to `mkv` for example: `-ext mkv`. Keep in mind that different codecs may not accept all video containers (extensions). For example [AV1](Encoders.md#libsvtav1) doesnt work in `mov` files.
 
-While this script was not intended to create animated images such as gif files, you can still use an animated `avif` file if you use the `libsvtav1` video encoder. Remember to also make the script [discard the audio](Parameters.md#-targetaudiobitrate_kbps-alias--bra) by using `-bra 0`. Since animated `avif` images still use the AV1 codec, which may be slow to decode for some devices, its best to lower the resolution, frame-rate, video preset, and even enable some svtav1 parameters which should ease playback:\
+While this script was not intended to create animated images such as gif files, you can still use an animated `avif` file if you use the `libsvtav1` video encoder. Remember to also make the script [discard the audio](Parameters.md#-targetaudiobitrate_kbps-alias--bra) by using `-bra 0`. Since animated `avif` images still use the AV1 codec, which may be slow to decode for some devices, its best to lower the [resolution](#-targetvideoheight-alias--h---targetvideowidth-alias--w), [frame-rate](#passing-other-ffmpeg-arguments), video preset, and even enable some svtav1 [parameters](#-encoderparameters-alias--params) which should ease playback:\
 `ff2ppress -i input.mp4 -ext avif -bra 0 -cv libsvtav1 -cvpreset 8 -h 504 -vf fps=30 -params fast-decode=2:tile-columns=1`
 
 **Usage:**\
@@ -81,10 +81,10 @@ The video encoder used for compressing the input video. Not all FFmpeg encoders 
 
 The video preset for the selected encoder. Each encoder may have different preset naming schemes, so check the supported presets for each [encoder](Encoders.md).
 
-If you want to change the default presets for each codec inside the script, search for the `$EncoderPresetInfo` hash table and edit the `Default` values.
-
 **Example:**\
 Each encoder has their own "presets" which is the main decider between the encoding speed and quality. Presets are not comparable between encoders, for example `libx265`'s `medium` preset will not achieve the same quality or speed as `libx264`'s `medium` preset.
+
+If you want to change the default presets for each codec inside the script, search for the `$EncoderPresetInfo` hash table and edit the `Default` values.
 
 **Usage:**\
 `-cvpreset veryfast` (this is a valid preset for `libx265` and `libx264`)\
@@ -268,9 +268,12 @@ If this value is set to a negative number (e.g -1), the percentage will be selec
 ### -ReusePassLog (bool)
 **Default:** `1`
 
-With ReusePassLog enabled, when files overshoot the target size, subsequent [retries](Parameters.md#-retryencodingiftargetnotmet-alias--retry-bool) will skip the 1st pass reusing the same log file from the 1st initial pass, despite using a [lower bitrate](Parameters.md#-retryencodingpercentagelowamount-alias--retrylow). This greatly reduces the encoding time when retrying, as (apparently) re-doing the 1st pass is not critical when changing the bitrate.
+When [retrying](#-retryencodingiftargetnotmet-alias--retry-bool), reuse the pass log file from the 1st initial pass.
 
-Disabling ReusePassLog will always re-run the 1st pass for each retry.
+**Example:**\
+If ReusePassLog is disabled, every time the script retries to encode the video with a lower bitrate, it always runs both the 1st and 2nd pass. Depending on the encoder this can be a lengthy process, but it is unecessary.
+
+ReusePassLog will keep the log file of first pass of the first attempt, and subsequent retries will use that log file instead of re-running the 1st pass, esentially skipping the 1st pass. This greatly reduces the encoding time for retries.
 
 **Usage:**\
 `-reusepasslog 0` (always do the 1st pass when retrying)
@@ -298,6 +301,9 @@ In case the output video file already exists, this controls whether or not to ov
 ### -SkipInputFileSizeCheck (Alias: -nosizecheck) (bool)
 **Default:** `0`
 
+Whether or not to check if the input file size is already below the target size.
+
+**Example:**\
 By default, ff2ppress will immediately exit if the input video file size is already below the target file size. This check only happens if a target size is specified via [-s](Parameters.md#-targetvideosize_mib-alias--s) (or when it's used by default). The check isn't relevant when the user manually specified a video bitrate via [-brv](Parameters.md#-targetvideobitrate_kbps-alias--brv), or a bitrate lowering percentage via [-brlow](Parameters.md#-bitratepercentagelow-alias--brlow) without setting -s.
 
 Enabling -nosizecheck will skip this check, and the script will target the selected file size regardless of the input video's size. This means that even if you input a 5mb file with the target size of 20mb, the script will still target the file size, which will result in a larger output file than the input.
