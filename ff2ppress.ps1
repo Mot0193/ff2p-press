@@ -85,6 +85,7 @@ catch {
     Write-Error "An input video file was not specified or does not exist."
     exit 1
 }
+$InputVideo = Resolve-Path -LiteralPath $InputVideo
 
 if (-not $SkipInputFileSizeCheck -and ($StartingVideoSize_MiB -le $TargetVideoSize_MiB -and -not $PSBoundParameters.ContainsKey('TargetVideoBitrate_kbps') -and -not (-not $PSBoundParameters.ContainsKey('TargetVideoSize_MiB') -and $PSBoundParameters.ContainsKey('BitratePercentageLow')))) {
     # check if the input video size is under the target size, but only exit if the target bitrate wasnt manually set, and if brlow was used without setting a target size
