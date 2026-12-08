@@ -30,7 +30,7 @@
 
             makeWrapper ${pkgs.powershell}/bin/pwsh $out/bin/ff2ppress \
               --add-flags "-NoProfile -File $out/share/ff2p-press/ff2ppress.ps1" \
-              --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.ffmpeg ]}
+              --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.ffmpeg-headless ]}
 
             runHook postInstall
           '';
