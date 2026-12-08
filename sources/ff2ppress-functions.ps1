@@ -2,7 +2,11 @@ function ConvertTo-Seconds {
     param([Parameter(Mandatory)][string]$Timestamp)
 
     if ($Timestamp -eq "end"){
-        return $StartingVideoDuration_sec
+        if ($StartingVideoDuration_sec -gt 0){
+            return $StartingVideoDuration_sec
+        } else {
+            throw "Cant use 'end' as a timestamp when the duration of the video isn't known"
+        }
     }
 
     $TimestampParts = $Timestamp.Split(":")

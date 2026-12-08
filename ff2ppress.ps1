@@ -94,7 +94,7 @@ if (-not $SkipInputFileSizeCheck -and ($StartingVideoSize_MiB -le $TargetVideoSi
 
 # Probe duration
 $GetVideoDurationAttempts = 0
-while ($null -eq $StartingVideoDuration_sec){
+:durationprobe while ($null -eq $StartingVideoDuration_sec){
     $GetVideoDurationAttempts++
     switch ($GetVideoDurationAttempts) {
         1 {
@@ -119,8 +119,14 @@ while ($null -eq $StartingVideoDuration_sec){
             catch { $StartingVideoDuration_sec = $null }
         }
         default {
-            Write-Error "Could not get the duration of the input video."
-            exit 1
+            if ($PSBoundParameters.ContainsKey("TargetVideoTrim")){
+                Write-Warning "Could not get the duration of the input video, but the duration will be known via -trim."
+                break durationprobe
+            }
+            else {
+                Write-Error "Could not get the duration of the input video."
+                exit 1
+            }  
         }
     }
 }
@@ -133,7 +139,8 @@ if ($PSBoundParameters.ContainsKey("TargetVideoTrim")) {
         [double]$TargetVideoDuration_sec = (ConvertTo-Seconds $TargetVideoTrimEnd) - (ConvertTo-Seconds $TargetVideoTrimStart)
     }
     catch {
-        Write-Error "Could not calculate the trimmed video duration. Check if trim timestamps are formatted correctly."
+        Write-Error "Could not calculate the trimmed video duration."
+        Write-Error $_ # writes the exception thrown from ConvertTo-Seconds
         exit 1
     }
 }
@@ -167,17 +174,14 @@ else {
 }
 
 $TargetAudioEncoder = $SelectedAudioEncoder
-if ($StartingAudioBitrate_kbps -le $TargetAudioBitrate_kbps) {
-    if ($StartingAudioBitrate_kbps){
-        if (-not $ForceAudioEncoding) {
-            Write-Warning "The input audio bitrate is already below the target ($StartingAudioBitrate_kbps`kbps < $TargetAudioBitrate_kbps`kbps). Copying audio, wont transcode."
-            $TargetAudioEncoder = "copy"
-        }
-        else {
-            Write-Warning "Audio bitrate of the input video is lower than the target bitrate. Using $StartingAudioBitrate_kbps`kbps instead of $TargetAudioBitrate_kbps`kbps"
-        } 
+if ($StartingAudioBitrate_kbps -and ($StartingAudioBitrate_kbps -le $TargetAudioBitrate_kbps)) {
+    if (-not $ForceAudioEncoding) {
+        Write-Warning "The input audio bitrate is already below the target ($StartingAudioBitrate_kbps`kbps < $TargetAudioBitrate_kbps`kbps). Copying audio, wont transcode."
+        $TargetAudioEncoder = "copy"
     }
-
+    else {
+        Write-Warning "Audio bitrate of the input video is lower than the target bitrate. Using $StartingAudioBitrate_kbps`kbps instead of $TargetAudioBitrate_kbps`kbps"
+    }
     $TargetAudioBitrate_kbps = $StartingAudioBitrate_kbps
 }
 
